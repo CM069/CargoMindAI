@@ -1,0 +1,1284 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#172538">
+<title>CargoMind AI — Operations</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --ink:#182334;
+  --muted:#78869a;
+  --line:#e8edf3;
+  --paper:#fff;
+  --canvas:#f5f7fa;
+  --blue:#356cf6;
+  --green:#15966a;
+  --amber:#bf7b18;
+  --red:#d85454;
+  --nav:#172538;
+  --shadow:0 8px 24px rgba(28,45,70,.045);
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:var(--canvas);
+  color:var(--ink);
+  font:14px 'DM Sans',sans-serif;
+}
+
+button,input,select { font:inherit; }
+button { cursor:pointer; }
+[hidden] { display:none!important; }
+
+.shell {
+  min-height:100vh;
+  display:flex;
+}
+
+.sidebar {
+  width:238px;
+  background:var(--nav);
+  color:white;
+  display:flex;
+  flex-direction:column;
+  padding:25px 16px 18px;
+  flex-shrink:0;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:0 11px 32px;
+  font:800 18px Manrope,sans-serif;
+}
+
+.brand span { color:#70a0ff; }
+
+.brand-icon {
+  width:35px;
+  height:35px;
+  display:grid;
+  place-items:center;
+  border-radius:11px;
+  background:linear-gradient(145deg,#5189ff,#2860ec);
+  font-size:18px;
+}
+
+.workspace {
+  padding:13px;
+  background:#ffffff0d;
+  border:1px solid #ffffff12;
+  border-radius:9px;
+  margin-bottom:25px;
+  font-size:12px;
+}
+
+.workspace small {
+  display:block;
+  color:#97a8bc;
+  margin-top:4px;
+}
+
+.section-label {
+  color:#70839a;
+  font-size:9px;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  padding:0 12px 9px;
+}
+
+.nav {
+  display:grid;
+  gap:5px;
+}
+
+.nav button {
+  border:0;
+  background:none;
+  color:#a9b7c8;
+  text-align:left;
+  padding:11px 12px;
+  border-radius:8px;
+  font-size:12px;
+}
+
+.nav button:hover,
+.nav button.active {
+  background:#2e4058;
+  color:white;
+}
+
+.profile {
+  margin-top:auto;
+  border-top:1px solid #ffffff15;
+  padding:17px 7px 0;
+  font-size:11px;
+}
+
+.profile small {
+  display:block;
+  color:#91a2b7;
+  margin-top:4px;
+}
+
+.main {
+  flex:1;
+  min-width:0;
+}
+
+.topbar {
+  height:68px;
+  background:white;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  padding:0 30px;
+  justify-content:space-between;
+}
+
+.topbar span {
+  color:var(--muted);
+  font-size:12px;
+}
+
+.content {
+  max-width:1510px;
+  margin:auto;
+  padding:28px 30px 40px;
+}
+
+.heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:15px;
+  margin-bottom:20px;
+}
+
+.eyebrow {
+  color:var(--blue);
+  font-size:10px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  margin-bottom:7px;
+}
+
+h1 {
+  font:700 25px Manrope,sans-serif;
+  margin:0;
+}
+
+.heading p {
+  color:var(--muted);
+  font-size:11px;
+  margin-top:7px;
+}
+
+.btn {
+  border:1px solid var(--line);
+  background:white;
+  color:#46566a;
+  border-radius:7px;
+  padding:10px 13px;
+  font-size:10px;
+  font-weight:700;
+}
+
+.btn.primary {
+  background:var(--blue);
+  color:white;
+  border-color:var(--blue);
+}
+
+.demo-strip {
+  background:#eef4ff;
+  border:1px solid #dfe9ff;
+  color:#516b91;
+  border-radius:7px;
+  padding:11px 13px;
+  font-size:10px;
+  margin-bottom:17px;
+  line-height:1.6;
+}
+
+.kpis {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:13px;
+  margin-bottom:17px;
+}
+
+.card {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:10px;
+  box-shadow:var(--shadow);
+}
+
+.kpi {
+  padding:17px;
+}
+
+.kpi-label {
+  color:#68778a;
+  font-size:10px;
+  font-weight:600;
+}
+
+.kpi-value {
+  font:700 25px Manrope,sans-serif;
+  margin:12px 0 5px;
+}
+
+.kpi-foot {
+  font-size:9px;
+  color:#94a0af;
+}
+
+.columns {
+  display:grid;
+  grid-template-columns:minmax(0,1.5fr) minmax(300px,.85fr);
+  gap:15px;
+  align-items:start;
+}
+
+.panel {
+  padding:17px;
+}
+
+.panel-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+  gap:10px;
+}
+
+.panel-title {
+  font:700 13px Manrope,sans-serif;
+}
+
+.panel-subtitle {
+  color:#929eac;
+  font-size:9px;
+  margin-top:4px;
+}
+
+.table-wrap { overflow-x:auto; }
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  white-space:nowrap;
+}
+
+th {
+  text-align:left;
+  color:#99a4b2;
+  text-transform:uppercase;
+  letter-spacing:.6px;
+  font-size:8px;
+  padding:12px;
+  border-bottom:1px solid var(--line);
+}
+
+td {
+  padding:13px 12px;
+  border-bottom:1px solid #f0f2f5;
+  font-size:10px;
+  color:#536275;
+}
+
+.ship-id {
+  font-weight:700;
+  color:#29394d;
+}
+
+.status {
+  display:inline-block;
+  padding:5px 8px;
+  border-radius:20px;
+  font-size:8px;
+  font-weight:700;
+}
+
+.transit { background:#edf3ff;color:#4f78d6; }
+.delayed { background:#fff4e3;color:#b37a24; }
+.delivered { background:#eaf7f0;color:#26936b; }
+.exception { background:#fff0ef;color:#d55854; }
+
+.risk {
+  font-weight:700;
+  font-size:9px;
+}
+
+.high { color:#d65d51; }
+.medium { color:#b98226; }
+.low { color:#389473; }
+
+.right-col {
+  display:grid;
+  gap:15px;
+}
+
+.incident-list {
+  display:grid;
+  gap:9px;
+}
+
+.incident {
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:12px;
+  cursor:pointer;
+}
+
+.incident:hover {
+  border-color:#b8c9eb;
+  background:#fcfdff;
+}
+
+.incident-top {
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+}
+
+.incident-top b {
+  font-size:10px;
+}
+
+.incident p {
+  color:#7b899a;
+  font-size:9px;
+  line-height:1.5;
+  margin:8px 0;
+}
+
+.incident-ref {
+  font-size:8px;
+  color:#94a0ae;
+}
+
+.ai-card {
+  background:linear-gradient(140deg,#17293e,#1b3552);
+  color:white;
+  border:0;
+  overflow:hidden;
+}
+
+.ai-head {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.ai-glyph {
+  width:30px;
+  height:30px;
+  border-radius:8px;
+  background:#7297ff24;
+  color:#96b2ff;
+  display:grid;
+  place-items:center;
+}
+
+.ai-heading {
+  font:700 13px Manrope,sans-serif;
+}
+
+.ai-label {
+  margin-left:auto;
+  color:#a6b9d3;
+  font-size:8px;
+  border:1px solid #ffffff21;
+  border-radius:12px;
+  padding:5px 8px;
+}
+
+.ai-label.ready { color:#a9e5c8; }
+.ai-label.offline { color:#ffc2b9; }
+
+.ai-desc {
+  font-size:10px;
+  color:#a9bad0;
+  line-height:1.6;
+  margin:12px 0;
+}
+
+.ai-select {
+  width:100%;
+  background:#ffffff0b;
+  border:1px solid #ffffff20;
+  border-radius:6px;
+  padding:10px;
+  color:#d5dfec;
+  font-size:10px;
+}
+
+.ai-select option { color:#172538; }
+
+.analyze {
+  width:100%;
+  margin-top:9px;
+  padding:11px;
+  border:0;
+  border-radius:6px;
+  background:#668cff;
+  color:white;
+  font-size:10px;
+  font-weight:700;
+}
+
+.analyze:disabled {
+  opacity:.65;
+  cursor:wait;
+}
+
+.analysis-result {
+  display:none;
+  margin-top:12px;
+  padding:13px;
+  background:#ffffff0c;
+  border:1px solid #ffffff18;
+  border-radius:7px;
+  color:#dce6f2;
+  font-size:10px;
+  line-height:1.65;
+  max-height:440px;
+  overflow-y:auto;
+  scrollbar-width:thin;
+  scrollbar-color:#668cff #ffffff12;
+}
+
+.analysis-result.show { display:block; }
+
+.analysis-result h2,
+.analysis-result h3 {
+  font:700 12px Manrope,sans-serif;
+  color:#b9ccff;
+  margin:13px 0 6px;
+}
+
+.analysis-result h2:first-child,
+.analysis-result h3:first-child {
+  margin-top:0;
+}
+
+.analysis-result p { margin:5px 0 9px; }
+
+.analysis-result ul,
+.analysis-result ol {
+  padding-left:19px;
+  margin:5px 0 10px;
+}
+
+.analysis-result li { margin:4px 0; }
+
+.analysis-result .analysis-meta {
+  font-size:8px;
+  color:#a9bad0;
+  border-top:1px solid #ffffff18;
+  margin-top:12px;
+  padding-top:8px;
+}
+
+.section-page {
+  max-width:1510px;
+  margin:auto;
+  padding:28px 30px;
+}
+
+.section-page h2 {
+  font:700 22px Manrope,sans-serif;
+}
+
+.section-page p {
+  color:var(--muted);
+  font-size:11px;
+}
+
+.section-page .card { padding:18px; }
+
+.chart {
+  display:flex;
+  align-items:flex-end;
+  gap:12px;
+  height:190px;
+  padding:15px;
+  border-bottom:1px solid var(--line);
+}
+
+.bar-col {
+  flex:1;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  align-items:center;
+  gap:7px;
+}
+
+.bar {
+  width:65%;
+  min-height:5px;
+  background:linear-gradient(#7195ff,#4775ef);
+  border-radius:5px 5px 0 0;
+}
+
+.bar-label {
+  font-size:8px;
+  color:#8e9aaa;
+}
+
+.toast {
+  position:fixed;
+  bottom:22px;
+  right:24px;
+  background:#1d2d41;
+  color:white;
+  border-radius:8px;
+  padding:12px 16px;
+  font-size:11px;
+  opacity:0;
+  transition:.2s;
+  pointer-events:none;
+  z-index:50;
+}
+
+.toast.show { opacity:1; }
+
+@media(max-width:1000px) {
+  .sidebar { width:190px; }
+  .columns { grid-template-columns:1fr; }
+}
+
+@media(max-width:700px) {
+  .sidebar { width:65px;padding:15px 7px; }
+  .brand { padding:0 5px 25px; }
+  .brand span,.workspace,.section-label,.nav .nav-label,.profile { display:none; }
+  .nav button { text-align:center;padding:12px 4px; }
+  .content { padding:20px 14px; }
+  .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .heading { align-items:flex-start;flex-direction:column; }
+  .topbar { padding:0 15px; }
+}
+
+@media(max-width:480px) {
+  .sidebar {
+    position:fixed;
+    z-index:20;
+    bottom:0;
+    left:0;
+    right:0;
+    width:100%;
+    height:55px;
+    padding:5px;
+    flex-direction:row;
+    border-radius:12px 12px 0 0;
+  }
+  .brand { display:none; }
+  .nav {
+    display:flex;
+    justify-content:space-around;
+    width:100%;
+  }
+  .nav button { font-size:9px; }
+  .content { padding-bottom:75px; }
+  .panel { padding:13px; }
+}
+</style>
+</head>
+
+<body>
+<div class="shell">
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">◆</div>
+    Cargo<span>Mind</span>
+  </div>
+
+  <div class="workspace">
+    Acme Cargo Co.
+    <small>Operations workspace</small>
+  </div>
+
+  <div class="section-label">Workspace</div>
+
+  <nav class="nav">
+    <button class="active" data-page="Overview">▦ <span class="nav-label">Overview</span></button>
+    <button data-page="Shipments">▣ <span class="nav-label">Shipments</span></button>
+    <button data-page="Incidents">⚠ <span class="nav-label">Incidents</span></button>
+    <button data-page="Analytics">▥ <span class="nav-label">Analytics</span></button>
+  </nav>
+
+  <div class="profile">
+    Alex Morgan
+    <small>Operations manager</small>
+  </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <span>Workspace / <b id="crumbPage">Overview</b></span>
+  <span>CARGOMIND AI · OPERATIONS</span>
+</header>
+
+<div class="content" id="overviewPage">
+
+  <div class="heading">
+    <div>
+      <div class="eyebrow">Daily operations</div>
+      <h1>Good morning, Alex 👋</h1>
+      <p>Here's what's happening across your logistics network.</p>
+    </div>
+    <button class="btn primary" id="exportBtn">Export report ↓</button>
+  </div>
+
+  <div class="demo-strip">
+    <b>Prototype demo data</b> · Shipment and incident records are sample data.
+    AI analysis runs through your local Ollama backend. Live GPS and carrier feeds are not connected.
+  </div>
+
+  <section class="kpis">
+    <article class="card kpi">
+      <div class="kpi-label">Active shipments</div>
+      <div class="kpi-value">248</div>
+      <div class="kpi-foot">↑ 8.2% vs. last month</div>
+    </article>
+
+    <article class="card kpi">
+      <div class="kpi-label">On-time delivery</div>
+      <div class="kpi-value">94.8%</div>
+      <div class="kpi-foot">↑ 2.4% vs. last month</div>
+    </article>
+
+    <article class="card kpi">
+      <div class="kpi-label">Open incidents</div>
+      <div class="kpi-value">12</div>
+      <div class="kpi-foot">3 high priority</div>
+    </article>
+
+    <article class="card kpi">
+      <div class="kpi-label">At-risk shipments</div>
+      <div class="kpi-value">7</div>
+      <div class="kpi-foot">Sample network data</div>
+    </article>
+  </section>
+
+  <div class="columns">
+
+    <section class="card panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Shipment overview</div>
+          <div class="panel-subtitle">Monitor your active cargo movements</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Shipment</th>
+              <th>Route</th>
+              <th>ETA</th>
+              <th>Status</th>
+              <th>Risk</th>
+            </tr>
+          </thead>
+          <tbody id="shipmentRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="right-col">
+
+      <section class="card panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Incident queue</div>
+            <div class="panel-subtitle">Issues needing attention</div>
+          </div>
+        </div>
+        <div class="incident-list" id="incidentList"></div>
+      </section>
+
+      <section class="card panel ai-card">
+        <div class="ai-head">
+          <div class="ai-glyph">✳</div>
+          <div class="ai-heading">AI incident analysis</div>
+          <div class="ai-label" id="aiConnectionLabel">CHECKING AI...</div>
+        </div>
+
+        <p class="ai-desc">
+          Analyze supplied incident details using your local Ollama model.
+          No live carrier or GPS feeds are connected.
+        </p>
+
+        <select class="ai-select" id="incidentSelect">
+          <option value="">Select an incident</option>
+        </select>
+
+        <button class="analyze" id="analyzeBtn">
+          ✦ Analyze incident
+        </button>
+
+        <div class="analysis-result" id="analysisResult" aria-live="polite"></div>
+      </section>
+
+      <section class="card panel">
+        <div class="panel-title">Recent activity</div>
+        <div class="panel-subtitle">Latest sample updates</div>
+        <p style="font-size:10px;color:#718093">SHP-2044 delivered to consignee</p>
+        <p style="font-size:10px;color:#718093">SHP-2048 departed Yantian Port</p>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<div class="section-page" id="sectionPage" hidden></div>
+
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================
+   CARGOMIND AI - SAMPLE DATA
+========================================= */
+
+const shipments = [
+  {
+    id:'SHP-2048',
+    from:'Shenzhen, CN',
+    to:'Los Angeles, US',
+    eta:'Dec 05, 2026',
+    status:'In Transit',
+    risk:'Low'
+  },
+  {
+    id:'SHP-2047',
+    from:'Munich, DE',
+    to:'Chicago, US',
+    eta:'Dec 04, 2026',
+    status:'Delayed',
+    risk:'High'
+  },
+  {
+    id:'SHP-2046',
+    from:'Dublin, IE',
+    to:'Boston, US',
+    eta:'Dec 03, 2026',
+    status:'In Transit',
+    risk:'Low'
+  },
+  {
+    id:'SHP-2045',
+    from:'Mumbai, IN',
+    to:'Rotterdam, NL',
+    eta:'Dec 07, 2026',
+    status:'Exception',
+    risk:'High'
+  },
+  {
+    id:'SHP-2044',
+    from:'Shanghai, CN',
+    to:'Vancouver, CA',
+    eta:'Dec 02, 2026',
+    status:'Delivered',
+    risk:'Low'
+  }
+];
+
+/* =========================================
+   INCIDENTS
+========================================= */
+
+const incidents = [
+  {
+    id:'INC-0831',
+    title:'Weather delay risk',
+    ref:'SHP-2047 · North Atlantic',
+    age:'12 min ago',
+    severity:'high',
+    tag:'Route disruption',
+    description:'Forecasted storm conditions may delay the connecting flight near Reykjavík.',
+    root:'A winter storm system is forecast near the scheduled transfer corridor. The shipment has a 4–6 hour connection window, so a missed connection is possible.',
+    recommend:'Contact the carrier to confirm the onward flight and reserve the next available connection. Notify the consignee that the ETA may shift by one day.'
+  },
+  {
+    id:'INC-0830',
+    title:'Customs hold',
+    ref:'SHP-2045 · Rotterdam',
+    age:'38 min ago',
+    severity:'high',
+    tag:'Documentation',
+    description:'Commercial invoice details do not match the declared cargo description.',
+    root:'The sample customs record flags a mismatch between the invoice commodity text and the shipment declaration.',
+    recommend:'Ask the customs broker to reconcile the invoice description with the packing list.'
+  },
+  {
+    id:'INC-0828',
+    title:'Temperature alert',
+    ref:'SHP-2046 · Atlantic route',
+    age:'1 hr ago',
+    severity:'medium',
+    tag:'Cargo condition',
+    description:'A sample sensor event shows a brief temperature variation during transfer.',
+    root:'This demo event shows a short excursion during ground handling. Duration and product tolerance should be confirmed.',
+    recommend:'Request the carrier handling log and verify product-specific excursion limits.'
+  },
+  {
+    id:'INC-9001',
+    title:'Shipment delay - reason unknown',
+    ref:'SHP-9001',
+    age:'Just now',
+    severity:'medium',
+    tag:'Shipment delay',
+    description:'Shipment SHP-9001 is delayed. The carrier has not provided a reason. No revised ETA is available.',
+    root:'Not provided.',
+    recommend:'Contact the carrier to confirm the reason for the delay and request a revised ETA.'
+  }
+];
+
+/* =========================================
+   BASIC HELPERS
+========================================= */
+
+const esc = value => String(value).replace(/[&<>"']/g, char => ({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+}[char]));
+
+function toast(message) {
+  const element = document.getElementById('toast');
+  element.textContent = message;
+  element.classList.add('show');
+
+  clearTimeout(window.toastTimer);
+
+  window.toastTimer = setTimeout(() => {
+    element.classList.remove('show');
+  }, 2600);
+}
+
+/* =========================================
+   RENDER SHIPMENTS
+========================================= */
+
+function renderShipments() {
+  const rows = document.getElementById('shipmentRows');
+
+  rows.innerHTML = shipments.map(shipment => `
+    <tr>
+      <td><span class="ship-id">${esc(shipment.id)}</span></td>
+      <td>${esc(shipment.from)} → ${esc(shipment.to)}</td>
+      <td>${esc(shipment.eta)}</td>
+      <td>
+        <span class="status ${
+          shipment.status === 'In Transit' ? 'transit' :
+          shipment.status.toLowerCase()
+        }">${esc(shipment.status)}</span>
+      </td>
+      <td>
+        <span class="risk ${shipment.risk.toLowerCase()}">
+          ${esc(shipment.risk)}
+        </span>
+      </td>
+    </tr>
+  `).join('');
+}
+
+/* =========================================
+   RENDER INCIDENTS
+========================================= */
+
+function renderIncidents() {
+  const list = document.getElementById('incidentList');
+  const select = document.getElementById('incidentSelect');
+
+  list.innerHTML = incidents.map(incident => `
+    <article class="incident">
+      <div class="incident-top">
+        <b>${esc(incident.title)}</b>
+        <span class="risk ${incident.severity}">
+          ${esc(incident.severity.toUpperCase())}
+        </span>
+      </div>
+
+      <p>${esc(incident.description)}</p>
+
+      <div class="incident-ref">
+        ${esc(incident.id)} · ${esc(incident.ref)}
+      </div>
+    </article>
+  `).join('');
+
+  select.innerHTML = incidents.map(incident => `
+    <option value="${esc(incident.id)}">
+      ${esc(incident.id)} · ${esc(incident.title)}
+    </option>
+  `).join('');
+
+  // Select the test incident by default.
+  select.value = 'INC-9001';
+}
+
+/* =========================================
+   RENDER AI MARKDOWN SAFELY
+========================================= */
+
+function renderMarkdown(source) {
+  const safe = esc(source);
+  const lines = safe.replace(/\r/g,'').split('\n');
+
+  let html = '';
+  let listType = null;
+
+  const closeList = () => {
+    if (listType) {
+      html += `</${listType}>`;
+      listType = null;
+    }
+  };
+
+  const inline = text => text
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>');
+
+  for (const raw of lines) {
+    const line = raw.trim();
+
+    if (!line) {
+      closeList();
+      continue;
+    }
+
+    const heading = line.match(/^(#{1,3})\s+(.+)$/);
+
+    if (heading) {
+      closeList();
+      const level = Math.min(heading[1].length + 1, 3);
+      html += `<h${level}>${inline(heading[2])}</h${level}>`;
+      continue;
+    }
+
+    const item =
+      line.match(/^[-*]\s+(.+)$/) ||
+      line.match(/^\d+[.)]\s+(.+)$/);
+
+    if (item) {
+      const type = /^\d/.test(line) ? 'ol' : 'ul';
+
+      if (listType !== type) {
+        closeList();
+        listType = type;
+        html += `<${type}>`;
+      }
+
+      html += `<li>${inline(item[1])}</li>`;
+      continue;
+    }
+
+    closeList();
+    html += `<p>${inline(line)}</p>`;
+  }
+
+  closeList();
+  return html;
+}
+
+/* =========================================
+   OLLAMA CONNECTION STATUS
+========================================= */
+
+async function refreshAiStatus() {
+  const label = document.getElementById('aiConnectionLabel');
+
+  try {
+    const response = await fetch('/api/health');
+    const status = await response.json();
+
+    const ready =
+      response.ok &&
+      status.ollamaConnected &&
+      status.modelAvailable;
+
+    label.textContent = ready
+      ? 'OLLAMA READY'
+      : status.ollamaConnected
+        ? 'MODEL MISSING'
+        : 'OLLAMA OFFLINE';
+
+    label.classList.toggle('ready', ready);
+    label.classList.toggle('offline', !ready);
+
+    label.title = ready
+      ? `Connected · ${status.model}`
+      : (status.error || 'Check Ollama configuration');
+
+  } catch (error) {
+    label.textContent = 'SERVER OFFLINE';
+    label.classList.add('offline');
+  }
+}
+
+/* =========================================
+   AI INCIDENT ANALYSIS
+========================================= */
+
+document.getElementById('analyzeBtn').addEventListener('click', async () => {
+
+  const incidentId =
+    document.getElementById('incidentSelect').value;
+
+  const incident = incidents.find(item => item.id === incidentId);
+
+  if (!incident) {
+    toast('Please select an incident.');
+    return;
+  }
+
+  const button = document.getElementById('analyzeBtn');
+  const result = document.getElementById('analysisResult');
+
+  button.disabled = true;
+  button.textContent = 'Analyzing...';
+
+  result.textContent =
+    'CargoMind AI is analyzing the incident using your local Ollama model...';
+
+  result.classList.add('show');
+
+  const incidentText = `
+Incident ID: ${incident.id}
+Incident title: ${incident.title}
+Shipment reference: ${incident.ref}
+
+Description:
+${incident.description}
+
+Current assessment supplied in the record:
+${incident.root || 'Not provided.'}
+
+Existing recommended response:
+${incident.recommend || 'Not provided.'}
+
+Important:
+Only use information supplied above.
+Do not invent weather conditions, flight details, routes, delay durations,
+carrier updates, locations, revised ETAs, or other facts.
+Clearly distinguish information supplied from assumptions.
+If the cause is not stated, say that the cause is unknown.
+`;
+
+  try {
+
+    const response = await fetch('/api/analyze', {
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json'
+      },
+      body:JSON.stringify({
+        incident:incidentText
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Analysis request failed.');
+    }
+
+    result.innerHTML =
+      renderMarkdown(data.analysis || 'No analysis was returned.') +
+      `<div class="analysis-meta">
+        Generated locally · ${esc(data.model || 'Ollama')}
+        · ${data.createdAt ? new Date(data.createdAt).toLocaleString() : ''}
+      </div>`;
+
+    button.textContent = '✓ Analysis complete';
+
+    await refreshAiStatus();
+
+  } catch (error) {
+
+    result.textContent =
+      `${error.message}
+
+Check that the Node server and Ollama are running.
+Run ollama list in your terminal to verify your installed model.`;
+
+    button.textContent = 'Retry analysis';
+
+    await refreshAiStatus();
+
+  } finally {
+    button.disabled = false;
+  }
+});
+
+/* =========================================
+   PAGE NAVIGATION
+========================================= */
+
+function renderPage(page) {
+  const overview = document.getElementById('overviewPage');
+  const section = document.getElementById('sectionPage');
+
+  document.getElementById('crumbPage').textContent = page;
+
+  document.querySelectorAll('.nav button').forEach(button => {
+    button.classList.toggle('active', button.dataset.page === page);
+  });
+
+  overview.hidden = page !== 'Overview';
+  section.hidden = page === 'Overview';
+
+  if (page === 'Overview') return;
+
+  if (page === 'Shipments') {
+    section.innerHTML = `
+      <h2>Shipments</h2>
+      <p>Sample cargo movements in your logistics network.</p>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Shipment</th>
+                <th>Origin</th>
+                <th>Destination</th>
+                <th>ETA</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${shipments.map(s => `
+                <tr>
+                  <td>${esc(s.id)}</td>
+                  <td>${esc(s.from)}</td>
+                  <td>${esc(s.to)}</td>
+                  <td>${esc(s.eta)}</td>
+                  <td>${esc(s.status)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  else if (page === 'Incidents') {
+    section.innerHTML = `
+      <h2>Incident management</h2>
+      <p>Review and inspect operational incidents.</p>
+      <div class="incident-list">
+        ${incidents.map(i => `
+          <article class="card panel">
+            <b>${esc(i.id)} · ${esc(i.title)}</b>
+            <p>${esc(i.description)}</p>
+            <small>${esc(i.ref)}</small>
+          </article>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  else if (page === 'Analytics') {
+    section.innerHTML = `
+      <h2>Analytics</h2>
+      <p>Illustrative delivery performance data.</p>
+
+      <div class="card panel">
+        <div class="panel-title">On-time delivery performance</div>
+        <div class="chart">
+          ${[72,82,78,91,85,97,88].map((value,index) => `
+            <div class="bar-col">
+              <div class="bar" style="height:${value}%"></div>
+              <span class="bar-label">
+                ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][index]}
+              </span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.querySelectorAll('.nav button').forEach(button => {
+  button.addEventListener('click', () => {
+    renderPage(button.dataset.page);
+  });
+});
+
+/* =========================================
+   EXPORT SHIPMENT CSV
+========================================= */
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+
+  const csv = [
+    'Shipment,Origin,Destination,ETA,Status,Risk',
+    ...shipments.map(s => [
+      s.id,
+      s.from,
+      s.to,
+      s.eta,
+      s.status,
+      s.risk
+    ].map(value =>
+      '"' + String(value).replaceAll('"','""') + '"'
+    ).join(','))
+  ].join('\n');
+
+  const blob = new Blob([csv], {
+    type:'text/csv'
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download = 'cargomind-shipments.csv';
+  link.click();
+
+  URL.revokeObjectURL(url);
+
+  toast('Shipment report downloaded.');
+});
+
+/* =========================================
+   INITIALIZE APPLICATION
+========================================= */
+
+renderShipments();
+renderIncidents();
+refreshAiStatus();
+
+</script>
+</body>
+</html>
